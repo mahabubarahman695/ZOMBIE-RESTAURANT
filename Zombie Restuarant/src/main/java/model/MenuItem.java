@@ -1,6 +1,5 @@
 package model;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -8,13 +7,13 @@ import java.util.Map;
 public abstract class MenuItem {
     private final String name;
     private final int price;
-    private ArrayList<Ingredient> ingredients = new ArrayList<>();
+    private final Map<Ingredient, Integer> recipe = new EnumMap<>(Ingredient.class);
 
-    public MenuItem(String name, int price, Ingredient... list) {
+    public MenuItem(String name, int price, Ingredient... ingredients) {
         this.name = name;
         this.price = price;
-        for (Ingredient i : list) {
-            ingredients.add(i);
+        for (Ingredient ingredient : ingredients) {
+            recipe.merge(ingredient, 1, Integer::sum);
         }
     }
 
@@ -27,39 +26,32 @@ public abstract class MenuItem {
     }
 
     public Map<Ingredient, Integer> getRecipe() {
-        Map<Ingredient, Integer> recipe = new EnumMap<>(Ingredient.class);
-        for (Ingredient i : ingredients) {
-            if (recipe.containsKey(i)) {
-                recipe.put(i, recipe.get(i) + 1);
-            } else {
-                recipe.put(i, 1);
-            }
-        }
-        return recipe;
+        return new EnumMap<>(recipe);
     }
 
     public boolean canBeMadeFrom(List<Ingredient> board) {
-        if (board.size() != ingredients.size()) {
-            return false;
+        return recipe.equals(count(board));
+    }
+
+    private static Map<Ingredient, Integer> count(List<Ingredient> list) {
+        Map<Ingredient, Integer> counts = new EnumMap<>(Ingredient.class);
+        for (Ingredient ingredient : list) {
+            counts.merge(ingredient, 1, Integer::sum);
         }
-        ArrayList<Ingredient> copy = new ArrayList<>(ingredients);
-        for (Ingredient b : board) {
-            if (!copy.remove(b)) {
-                return false;
-            }
-        }
-        return true;
+        return counts;
     }
 
     public String getRecipeText() {
-        String text = name + ": ";
-        for (int i = 0; i < ingredients.size(); i++) {
-            text = text + ingredients.get(i);
-            if (i < ingredients.size() - 1) {
-                text = text + " + ";
+        StringBuilder sb = new StringBuilder(name).append(": ");
+        boolean first = true;
+        for (Map.Entry<Ingredient, Integer> entry : recipe.entrySet()) {
+            if (!first) {
+                sb.append(" + ");
             }
+            sb.append(entry.getValue()).append("x ").append(entry.getKey());
+            first = false;
         }
-        return text;
+        return sb.toString();
     }
 
     public abstract String prepare();
