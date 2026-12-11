@@ -32,4 +32,10 @@ public class IconLoader {
         CACHE.put(key, icon);  
         return icon;
     }
+
+    /** Loads a picture at its normal size (used for the opening image). Returns null if it is missing. */
+    public static Image loadImage(String name) {
+        URL url = IconLoader.class.getResource("/images/" + name + ".png");
+        return url == null ? null : new ImageIcon(url).getImage();
+    }
 }
