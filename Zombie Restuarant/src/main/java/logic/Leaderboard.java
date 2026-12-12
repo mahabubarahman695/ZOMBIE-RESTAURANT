@@ -1,5 +1,4 @@
 package logic;
-
 import model.ScoreEntry;
 
 import java.io.IOException;
